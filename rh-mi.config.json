@@ -1,0 +1,9 @@
+{
+  "registry": {
+    "owner": "ranjeet-h",
+    "repo": "rh-mi-icon-data",
+    "ref": "master"
+  },
+  "iconsDir": "src/icons",
+  "cacheDir": ".cache/rh-mi"
+}
