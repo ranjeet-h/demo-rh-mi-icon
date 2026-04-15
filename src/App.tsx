@@ -2,6 +2,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import { IconProvider, type IconProps, type IconStyle } from 'rh-mi-react'
 import './App.css'
+import * as IconCatalog from './icons'
 import {
   ArrowBack,
   Call,
@@ -25,6 +26,7 @@ import {
 type IconComponent = ComponentType<IconProps>
 
 type IconEntry = {
+  exportName: string
   name: string
   Icon: IconComponent
 }
@@ -36,24 +38,42 @@ type StyleVariant = {
   tone: string
 }
 
-const generatedIcons: IconEntry[] = [
-  { name: 'Search', Icon: Search },
-  { name: 'Home', Icon: Home },
-  { name: 'Arrow Back', Icon: ArrowBack },
-  { name: 'Dashboard', Icon: Dashboard },
-  { name: 'Settings', Icon: Settings },
-  { name: 'Favorite', Icon: Favorite },
-  { name: 'Shopping Cart', Icon: ShoppingCart },
-  { name: 'Person', Icon: Person },
-  { name: 'Notifications', Icon: Notifications },
-  { name: 'Star', Icon: Star },
-  { name: 'Menu', Icon: Menu },
-  { name: 'Close', Icon: Close },
-  { name: 'Dark Mode', Icon: DarkMode },
-  { name: 'Light Mode', Icon: LightMode },
-  { name: 'Call', Icon: Call },
-  { name: 'Mail', Icon: Mail },
-  { name: 'Location On', Icon: LocationOn },
+const formatIconName = (value: string) => value.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+
+const generatedIcons: IconEntry[] = Object.entries(IconCatalog)
+  .filter(([, Icon]) => typeof Icon === 'function')
+  .map(([exportName, Icon]) => ({
+    exportName,
+    name: formatIconName(exportName),
+    Icon: Icon as IconComponent,
+  }))
+  .sort((left, right) => left.name.localeCompare(right.name))
+
+const styleOrder: IconStyle[] = ['rounded', 'sharp', 'outlined']
+
+const colorClasses = [
+  'text-slate-400', 'text-slate-500', 'text-slate-600', 'text-slate-700',
+  'text-gray-400', 'text-gray-500', 'text-gray-600', 'text-gray-700',
+  'text-zinc-400', 'text-zinc-500', 'text-zinc-600', 'text-zinc-700',
+  'text-neutral-400', 'text-neutral-500', 'text-neutral-600', 'text-neutral-700',
+  'text-stone-400', 'text-stone-500', 'text-stone-600', 'text-stone-700',
+  'text-red-400', 'text-red-500', 'text-red-600', 'text-red-700', 'text-red-800',
+  'text-orange-400', 'text-orange-500', 'text-orange-600', 'text-orange-700', 'text-orange-800',
+  'text-amber-400', 'text-amber-500', 'text-amber-600', 'text-amber-700', 'text-amber-800',
+  'text-yellow-400', 'text-yellow-500', 'text-yellow-600', 'text-yellow-700', 'text-yellow-800',
+  'text-lime-400', 'text-lime-500', 'text-lime-600', 'text-lime-700', 'text-lime-800',
+  'text-green-400', 'text-green-500', 'text-green-600', 'text-green-700', 'text-green-800',
+  'text-emerald-400', 'text-emerald-500', 'text-emerald-600', 'text-emerald-700', 'text-emerald-800',
+  'text-teal-400', 'text-teal-500', 'text-teal-600', 'text-teal-700', 'text-teal-800',
+  'text-cyan-400', 'text-cyan-500', 'text-cyan-600', 'text-cyan-700', 'text-cyan-800',
+  'text-sky-400', 'text-sky-500', 'text-sky-600', 'text-sky-700', 'text-sky-800',
+  'text-blue-400', 'text-blue-500', 'text-blue-600', 'text-blue-700', 'text-blue-800',
+  'text-indigo-400', 'text-indigo-500', 'text-indigo-600', 'text-indigo-700', 'text-indigo-800',
+  'text-violet-400', 'text-violet-500', 'text-violet-600', 'text-violet-700', 'text-violet-800',
+  'text-purple-400', 'text-purple-500', 'text-purple-600', 'text-purple-700', 'text-purple-800',
+  'text-fuchsia-400', 'text-fuchsia-500', 'text-fuchsia-600', 'text-fuchsia-700', 'text-fuchsia-800',
+  'text-pink-400', 'text-pink-500', 'text-pink-600', 'text-pink-700', 'text-pink-800',
+  'text-rose-400', 'text-rose-500', 'text-rose-600', 'text-rose-700', 'text-rose-800',
 ]
 
 const styleVariants: StyleVariant[] = [
@@ -134,7 +154,7 @@ function App() {
                   <span className="rounded-full border border-stone-900/10 bg-stone-950 px-3 py-1 text-stone-50">rh-mi-react</span>
                   <span>Provider defaults</span>
                   <span>Tailwind styling</span>
-                  <span>17 generated icons</span>
+                  <span>{generatedIcons.length} generated icons</span>
                 </div>
 
                 <div className="space-y-4">
@@ -156,7 +176,7 @@ function App() {
                     <p className="mt-1 text-sm text-stone-500">Fill variants</p>
                   </div>
                   <div className="rounded-3xl border border-stone-900/10 bg-white px-5 py-4">
-                    <p className="text-3xl font-semibold">17</p>
+                    <p className="text-3xl font-semibold">{generatedIcons.length}</p>
                     <p className="mt-1 text-sm text-stone-500">Generated components</p>
                   </div>
                 </div>
@@ -481,26 +501,63 @@ function App() {
 
           <section className="space-y-5 pt-4">
             <SectionHeading
-              eyebrow="Generated Set"
-              title="All generated icon components, rendered together."
-              description="This grid uses the files created under src/icons so you can scan the set quickly and keep adding more icons with the same CLI flow."
+              eyebrow="Icon Matrix"
+              title="More than 100 repo icons, each shown as rounded, sharp, and outlined in sequence."
+              description="Every row below is a generated icon from src/icons. The row order stays fixed as rounded, sharp, then outlined, while the colors rotate through a broad Tailwind palette so each icon line gets its own identity."
             />
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {generatedIcons.map(({ name, Icon }) => (
-                <Panel key={name} className="p-5">
-                  <div className="icon-tile min-h-[148px] justify-between">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-stone-950 shadow-sm shadow-stone-950/5">
-                      <Icon size={34} aria-label={`${name} icon`} />
-                    </div>
-                    <div className="w-full">
-                      <p className="text-base font-semibold text-stone-950">{name}</p>
-                      <p className="mt-1 text-xs uppercase tracking-[0.24em] text-stone-500">src/icons/{name.replace(/ /g, '')}.tsx</p>
-                    </div>
-                  </div>
-                </Panel>
-              ))}
-            </div>
+            <Panel className="overflow-hidden p-0">
+              <div className="border-b border-stone-900/10 bg-white/80 px-4 py-4 backdrop-blur sm:px-6">
+                <div className="grid min-w-[860px] grid-cols-[minmax(220px,1.2fr)_repeat(3,minmax(0,1fr))] gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-stone-500">
+                  <span>Icon</span>
+                  <span>Rounded</span>
+                  <span>Sharp</span>
+                  <span>Outlined</span>
+                </div>
+              </div>
+
+              <div className="max-h-[1100px] overflow-auto px-3 py-3 sm:px-4">
+                <div className="min-w-[860px] space-y-3">
+                  {generatedIcons.map(({ exportName, name, Icon }, index) => {
+                    const colorClass = colorClasses[index % colorClasses.length]
+
+                    return (
+                      <div
+                        key={exportName}
+                        className="grid grid-cols-[minmax(220px,1.2fr)_repeat(3,minmax(0,1fr))] gap-3 rounded-3xl border border-white/70 bg-white/70 p-3 shadow-[0_12px_40px_rgba(24,24,27,0.05)]"
+                      >
+                        <div className="flex items-center gap-4 rounded-3xl bg-stone-950 px-4 py-4 text-stone-50">
+                          <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 ${colorClass}`}>
+                            <Icon iconStyle="rounded" size={32} aria-label={`${name} hero icon`} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-base font-semibold text-white">{name}</p>
+                            <p className="mt-1 truncate text-[11px] uppercase tracking-[0.24em] text-stone-400">
+                              src/icons/{exportName}.tsx
+                            </p>
+                          </div>
+                        </div>
+
+                        {styleOrder.map((style) => (
+                          <div
+                            key={`${exportName}-${style}`}
+                            className="flex items-center gap-4 rounded-3xl border border-stone-900/10 bg-gradient-to-br from-white to-stone-50 px-4 py-4"
+                          >
+                            <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-100 ${colorClass}`}>
+                              <Icon iconStyle={style} size={34} aria-label={`${name} ${style} icon`} />
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold capitalize text-stone-950">{style}</p>
+                              <p className="mt-1 text-xs uppercase tracking-[0.22em] text-stone-500">{colorClass.replace('text-', '')}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </Panel>
           </section>
         </main>
       </div>
