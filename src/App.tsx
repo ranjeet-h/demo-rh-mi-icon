@@ -491,7 +491,7 @@ function App() {
                     </div>
                     <div className="flex items-center gap-3 rounded-2xl bg-stone-50 px-4 py-3">
                       <LocationOn className="text-rose-500" aria-label="Location icon" />
-                      <span className="text-sm text-stone-700">Chennai, India</span>
+                      <span className="text-sm text-stone-700">Bengaluru, India</span>
                     </div>
                   </div>
                 </div>
